@@ -6,6 +6,9 @@
 lambda-deployment.zip
 lambda-package/
 
+# Memory storage (contains conversation history)
+memory/
+
 # Terraform
 *.tfstate
 *.tfstate.*
