@@ -1,0 +1,10 @@
+[
+  {
+    "role": "user",
+    "content": "who am i?"
+  },
+  {
+    "role": "assistant",
+    "content": "That one's above my pay grade, friend: I only know Abdi, not who's on the other side of the screen. You could be a recruiter, a fellow engineer, or the person who beat me at football last weekend.\n\nSo give me a hint: name, what you do, or what brought you to Abdi's site, and I'll take it from there."
+  }
+]
