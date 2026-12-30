@@ -6,14 +6,14 @@ PROJECT_NAME=${2:-twin}
 
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-# Read INTERNAI_API_KEY from backend/.env (never hardcode it in tfvars)
+# GitHub Actions supplies the key as an environment variable; local runs can use .env.
 ENV_FILE="$PROJECT_ROOT/backend/.env"
-INTERNAI_KEY=""
-if [ -f "$ENV_FILE" ]; then
+INTERNAI_KEY="${INTERNAI_API_KEY:-}"
+if [ -z "$INTERNAI_KEY" ] && [ -f "$ENV_FILE" ]; then
   INTERNAI_KEY=$(grep -E '^\s*INTERNAI_API_KEY\s*=' "$ENV_FILE" | head -n1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs)
 fi
 if [ -z "$INTERNAI_KEY" ]; then
-  echo "ERROR: INTERNAI_API_KEY not found in backend/.env" >&2
+  echo "ERROR: INTERNAI_API_KEY is not set and was not found in backend/.env" >&2
   exit 1
 fi
 
@@ -26,7 +26,14 @@ echo "Building Lambda package..."
 
 # 2. Terraform workspace & apply
 cd terraform
-terraform init -input=false
+AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+AWS_REGION=${DEFAULT_AWS_REGION:-us-east-1}
+terraform init -input=false \
+  -backend-config="bucket=twin-terraform-state-${AWS_ACCOUNT_ID}" \
+  -backend-config="key=${ENVIRONMENT}/terraform.tfstate" \
+  -backend-config="region=${AWS_REGION}" \
+  -backend-config="dynamodb_table=twin-terraform-locks" \
+  -backend-config="encrypt=true"
 
 if ! terraform workspace list | grep -q "$ENVIRONMENT"; then
   terraform workspace new "$ENVIRONMENT"
