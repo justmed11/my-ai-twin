@@ -51,6 +51,11 @@ jobs:
         with:
           terraform_wrapper: false
 
+      - name: Prepare placeholder Lambda package
+        run: |
+          # Terraform evaluates the package hash even during destroy; this is not deployed.
+          python3 -m zipfile -c backend/lambda-deployment.zip backend/lambda_handler.py
+
       - name: Run Destroy Script
         run: |
           export AWS_ACCOUNT_ID=${{ secrets.AWS_ACCOUNT_ID }}
